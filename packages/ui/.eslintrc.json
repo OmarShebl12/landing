@@ -1,0 +1,13 @@
+{
+  "extends": [
+    "@kingtut/config/eslint/library"
+  ],
+  "parserOptions": {
+    "project": "./tsconfig.json"
+  },
+  "rules": {
+    // UI-specific rules
+    "react/display-name": "off",
+    "react/forwardRef-render-function": "off"
+  }
+}

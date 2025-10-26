@@ -1,0 +1,12 @@
+{
+  "extends": [
+    "@kingtut/config/eslint/library"
+  ],
+  "parserOptions": {
+    "project": "./tsconfig.json"
+  },
+  "rules": {
+    // Utility functions may not need strict typing
+    "@typescript-eslint/explicit-module-boundary-types": "off"
+  }
+}

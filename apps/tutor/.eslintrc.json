@@ -1,0 +1,11 @@
+{
+  "extends": [
+    "@kingtut/config/eslint/nextjs"
+  ],
+  "parserOptions": {
+    "project": "./tsconfig.json"
+  },
+  "rules": {
+    // App-specific rules can go here
+  }
+}

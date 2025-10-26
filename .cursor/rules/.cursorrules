@@ -1,0 +1,391 @@
+# KingTut Project - AI Agent Instructions
+
+## 🎯 Project Overview
+
+KingTut is an online tutoring platform connecting students with expert tutors. It's built as a monorepo with three separate Next.js applications and shared packages.
+
+## 🏗️ Architecture
+
+- **Monorepo Tool**: Turborepo (for build orchestration)
+- **Package Manager**: pnpm (v9.5.0+)
+- **Framework**: Next.js 14 (App Router)
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS + shadcn/ui patterns
+- **State Management**:
+  - TanStack Query (server state)
+  - Zustand (client state)
+- **Backend**: Java API (separate repository)
+
+## 📁 Project Structure
+
+```
+KingTut/
+├── apps/                    # Deployable applications
+│   ├── landing/            # Marketing website (port 3000)
+│   ├── student/            # Student dashboard (port 3001)
+│   └── tutor/              # Tutor dashboard (port 3002)
+├── packages/               # Shared code
+│   ├── ui/                # Shared React components
+│   ├── api-client/        # Java API integration & types
+│   ├── utils/             # Utility functions
+│   └── config/            # Shared configurations
+├── turbo.json             # Turborepo config
+├── pnpm-workspace.yaml    # pnpm workspace config
+└── package.json           # Root dependencies
+```
+
+## 🔧 Working with the Codebase
+
+### Package Naming Convention
+
+- Apps: `@kingtut/landing`, `@kingtut/student`, `@kingtut/tutor`
+- Packages: `@kingtut/ui`, `@kingtut/api-client`, `@kingtut/utils`, `@kingtut/config`
+
+### Import Examples
+
+```typescript
+// Importing from shared packages
+import { Button, Card } from '@kingtut/ui';
+import { useAuth, coursesApi } from '@kingtut/api-client';
+import { formatCurrency, formatDate } from '@kingtut/utils';
+```
+
+### File Creation Guidelines
+
+#### Creating a New Component in UI Package
+
+1. Create component in `packages/ui/src/components/[component-name].tsx`
+2. Export it from `packages/ui/src/index.ts`
+3. Use it in apps via `import { ComponentName } from '@kingtut/ui'`
+
+#### Creating a New Page in Apps
+
+- Landing: `apps/landing/src/app/[page-name]/page.tsx`
+- Student: `apps/student/src/app/[page-name]/page.tsx`
+- Tutor: `apps/tutor/src/app/[page-name]/page.tsx`
+
+#### Creating API Endpoints
+
+1. Create endpoint in `packages/api-client/src/endpoints/[resource].ts`
+2. Create types in `packages/api-client/src/types/[resource].ts`
+3. Create hooks in `packages/api-client/src/hooks/use[Resource].ts`
+4. Export from `packages/api-client/src/index.ts`
+
+## 💻 Development Commands
+
+### Essential Commands
+
+```bash
+# Install dependencies
+pnpm install
+
+# Start all apps in dev mode
+pnpm dev
+
+# Start specific app
+pnpm dev --filter=@kingtut/landing
+
+# Build all
+pnpm build
+
+# Build specific package/app
+pnpm build --filter=@kingtut/ui
+
+# Lint all
+pnpm lint
+
+# Type check
+pnpm type-check
+
+# Clean all build artifacts
+pnpm clean
+```
+
+### Adding Dependencies
+
+```bash
+# Add to root (available everywhere)
+pnpm add -w [package-name]
+
+# Add to specific app
+pnpm add [package-name] --filter=@kingtut/landing
+
+# Add to specific package
+pnpm add [package-name] --filter=@kingtut/ui
+
+# Add dev dependency
+pnpm add -D [package-name] --filter=@kingtut/ui
+```
+
+## 📋 Code Style & Conventions
+
+### React Component Template
+
+```typescript
+import { FC } from 'react';
+import { cn } from '@kingtut/ui/lib/utils';
+
+interface ComponentNameProps {
+  className?: string;
+  children?: React.ReactNode;
+  // other props
+}
+
+export const ComponentName: FC<ComponentNameProps> = ({
+  className,
+  children,
+  ...props
+}) => {
+  return (
+    <div className={cn('base-classes', className)} {...props}>
+      {children}
+    </div>
+  );
+};
+```
+
+### API Hook Template
+
+```typescript
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { resourceApi } from '../endpoints/resource';
+
+export function useResource(id: string) {
+  return useQuery({
+    queryKey: ['resource', id],
+    queryFn: () => resourceApi.getById(id),
+  });
+}
+
+export function useCreateResource() {
+  return useMutation({
+    mutationFn: resourceApi.create,
+    onSuccess: () => {
+      // Handle success
+    },
+  });
+}
+```
+
+### File Naming Conventions
+
+- React components: PascalCase (`Button.tsx`, `CourseCard.tsx`)
+- Utilities/hooks: camelCase (`useAuth.ts`, `formatDate.ts`)
+- Types/interfaces: PascalCase with 'I' or 'Type' suffix optional
+- Constants: UPPER_SNAKE_CASE
+
+## 🎨 Styling Guidelines
+
+### Using Tailwind CSS
+
+```typescript
+// Use cn() utility for conditional classes
+import { cn } from '@kingtut/ui/lib/utils';
+
+<div className={cn(
+  'base-classes',
+  condition && 'conditional-classes',
+  className
+)} />
+
+// Responsive design
+<div className="px-4 md:px-6 lg:px-8" />
+
+// Dark mode support
+<div className="bg-white dark:bg-gray-800" />
+```
+
+### Color System
+
+- Primary: Blue shades (defined in CSS variables)
+- Secondary: Purple shades
+- Success: Green
+- Destructive/Error: Red
+- Muted: Gray shades
+
+## 🔌 API Integration
+
+### Backend Context
+
+- Backend is a Java Spring Boot application
+- Authentication uses JWT tokens
+- API base URL is configured via `NEXT_PUBLIC_API_URL` env variable
+
+### API Client Usage
+
+```typescript
+// Use the pre-configured client
+import { apiClient } from '@kingtut/api-client';
+
+// Use typed API methods
+import { coursesApi } from '@kingtut/api-client';
+const courses = await coursesApi.getAll();
+
+// Use React Query hooks
+import { useCourses } from '@kingtut/api-client';
+const { data, isLoading, error } = useCourses();
+```
+
+## 🚫 What NOT to Do
+
+### Don't:
+
+- Put app-specific code in shared packages
+- Import directly from other apps (always use packages)
+- Modify `node_modules` directly
+- Use absolute imports outside of configured paths
+- Commit `.env.local` files
+- Mix concerns (keep UI, logic, and API calls separated)
+
+### Don't Create:
+
+- API routes in Next.js apps (backend is Java)
+- Database models (handled by backend)
+- Authentication logic (use `@kingtut/api-client`)
+
+## 🐛 Common Issues & Solutions
+
+### Module Not Found Errors
+
+```bash
+# Rebuild packages
+pnpm build --filter="./packages/*"
+```
+
+### Type Errors
+
+```bash
+# Restart TS server in VS Code
+Ctrl+Shift+P → "TypeScript: Restart TS Server"
+```
+
+### Stale Data
+
+```bash
+# Clear build caches
+pnpm clean
+pnpm install
+```
+
+## 📝 Environment Variables
+
+### Required for All Apps
+
+```
+NEXT_PUBLIC_API_URL=http://localhost:8080/api  # Java backend URL
+NEXT_PUBLIC_APP_URL=http://localhost:3000      # App URL
+```
+
+### App-Specific Ports
+
+- Landing: 3000
+- Student: 3001
+- Tutor: 3002
+
+## 🧪 Testing Strategy
+
+### Unit Tests (to be implemented)
+
+- Components: Using React Testing Library
+- Utilities: Using Vitest
+- Hooks: Using @testing-library/react-hooks
+
+### E2E Tests (to be implemented)
+
+- Using Playwright
+- Test user flows across apps
+
+## 📦 Deployment
+
+### Build for Production
+
+```bash
+NODE_ENV=production pnpm build
+```
+
+### Deployment Targets
+
+- Can be deployed as static sites (with `output: 'export'`)
+- Can run on Node.js servers
+- Can be containerized with Docker
+- Each app can be deployed independently
+
+## 🔒 Security Considerations
+
+- JWT tokens stored in localStorage (consider httpOnly cookies)
+- API calls go through configured proxy in development
+- CORS handled by backend
+- Environment variables prefixed with `NEXT_PUBLIC_` are exposed to client
+
+## 📚 Key Technologies to Understand
+
+1. **Next.js App Router**: File-based routing in `app` directory
+2. **Turborepo**: Monorepo build system for caching and orchestration
+3. **pnpm Workspaces**: Package management and linking
+4. **TanStack Query**: Server state management
+5. **Zustand**: Client state management
+6. **Tailwind CSS**: Utility-first CSS framework
+7. **TypeScript**: Type safety across the monorepo
+
+## 🤝 Contributing Guidelines
+
+1. Create feature branches from `main`
+2. Follow existing code patterns
+3. Ensure types are properly defined
+4. Test changes in all affected apps
+5. Run `pnpm lint` and `pnpm type-check` before committing
+
+## 📌 Important Notes for AI Agents
+
+- This is a frontend-only repository, backend is separate
+- Focus on React/Next.js best practices
+- Maintain type safety throughout
+- Use existing patterns from shared packages
+- Consider reusability when creating components
+- Keep bundle sizes in mind (use dynamic imports when needed)
+- Follow the monorepo structure strictly
+
+## 🎯 Current Development Status
+
+### Completed
+
+- ✅ Basic monorepo structure
+- ✅ Landing page components
+- ✅ Shared UI package setup
+- ✅ API client structure
+- ✅ Authentication hooks
+
+### To Be Implemented
+
+- ⏳ Student dashboard pages
+- ⏳ Tutor dashboard pages
+- ⏳ Video calling integration
+- ⏳ Payment processing (Stripe)
+- ⏳ Real-time chat
+- ⏳ Testing setup
+- ⏳ CI/CD pipelines
+
+## 🔗 Useful Resources
+
+- [Next.js Documentation](https://nextjs.org/docs)
+- [Turborepo Documentation](https://turbo.build/repo/docs)
+- [pnpm Documentation](https://pnpm.io)
+- [TanStack Query Documentation](https://tanstack.com/query)
+- [Tailwind CSS Documentation](https://tailwindcss.com/docs)
+
+---
+
+## Quick Reference for AI Assistance
+
+When asked to:
+
+- **"Add a new page"** → Create in `apps/[app]/src/app/[page]/page.tsx`
+- **"Create a component"** → Add to `packages/ui/src/components/`
+- **"Add API integration"** → Update `packages/api-client/src/`
+- **"Style something"** → Use Tailwind classes with `cn()` utility
+- **"Add a feature"** → Consider if it's app-specific or should be shared
+- **"Fix an import"** → Use `@kingtut/[package]` for internal packages
+- **"Add a dependency"** → Use `pnpm add` with appropriate filter
+- **"Deploy"** → Build with `pnpm build` then follow deployment guide
+
+Remember: This is a monorepo - think about code reusability and maintain clear separation between apps and shared packages.

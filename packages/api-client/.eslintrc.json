@@ -1,0 +1,15 @@
+{
+  "extends": [
+    "@kingtut/config/eslint/library"
+  ],
+  "parserOptions": {
+    "project": "./tsconfig.json"
+  },
+  "rules": {
+    // API client specific rules
+    "@typescript-eslint/explicit-function-return-type": "off",
+    "no-underscore-dangle": ["error", { 
+      "allow": ["_retry", "_id"] 
+    }]
+  }
+}

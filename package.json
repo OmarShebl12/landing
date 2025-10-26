@@ -1,0 +1,47 @@
+{
+  "name": "kingtut",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "preview": "turbo run preview",
+    "lint": "turbo run lint",
+    "type-check": "turbo run type-check",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,css,md}\"",
+    "clean": "turbo run clean && rm -rf node_modules",
+    "generate-types": "turbo run generate-types",
+    "dev:landing": "turbo run dev --filter=@kingtut/landing",
+    "dev:student": "turbo run dev --filter=@kingtut/student",
+    "dev:tutor": "turbo run dev --filter=@kingtut/tutor",
+    "build:landing": "turbo run build --filter=@kingtut/landing",
+    "build:student": "turbo run build --filter=@kingtut/student",
+    "build:tutor": "turbo run build --filter=@kingtut/tutor",
+    "start:landing": "turbo run start --filter=@kingtut/landing",
+    "start:student": "turbo run start --filter=@kingtut/student",
+    "start:tutor": "turbo run start --filter=@kingtut/tutor",
+    "preview:landing": "turbo run preview --filter=@kingtut/landing",
+    "preview:student": "turbo run preview --filter=@kingtut/student",
+    "preview:tutor": "turbo run preview --filter=@kingtut/tutor",
+    "lint:landing": "turbo run lint --filter=@kingtut/landing",
+    "lint:student": "turbo run lint --filter=@kingtut/student",
+    "lint:tutor": "turbo run lint --filter=@kingtut/tutor"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "eslint": "^8.56.0",
+    "prettier": "^3.2.5",
+    "turbo": "^2.0.0",
+    "typescript": "^5.3.3"
+  },
+  "packageManager": "pnpm@9.5.0",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
